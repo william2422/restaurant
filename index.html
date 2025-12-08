@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chương trình tính tiền điện</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="bg">
+        <div class="hero">
+            <div class="left-panel">
+                <h1 class="logo">⚡ Tính Tiền Điện — EasySplit</h1>
+                <p class="subtitle">Nhập tên 4 người và số ngày ở, hệ thống sẽ chia tiền điện theo số ngày.</p>
+
+                <form id="mainForm" autocomplete="off" onsubmit="return false;">
+                    <div class="names">
+                        <label>Nhập tên người thứ 1<input id="name1" placeholder="Tên 1" /></label>
+                        <label>Nhập tên người thứ 2<input id="name2" placeholder="Tên 2" /></label>
+                        <label>Nhập tên người thứ 3<input id="name3" placeholder="Tên 3" /></label>
+                        <label>Nhập tên người thứ 4<input id="name4" placeholder="Tên 4" /></label>
+                    </div>
+
+                    <div class="days">
+                        <label>Số ngày {<span id="labelName1">Người 1</span>} ở
+                            <input id="days1" type="number" min="0" value="0" />
+                        </label>
+                        <label>Số ngày {<span id="labelName2">Người 2</span>} ở
+                            <input id="days2" type="number" min="0" value="0" />
+                        </label>
+                        <label>Số ngày {<span id="labelName3">Người 3</span>} ở
+                            <input id="days3" type="number" min="0" value="0" />
+                        </label>
+                        <label>Số ngày {<span id="labelName4">Người 4</span>} ở
+                            <input id="days4" type="number" min="0" value="0" />
+                        </label>
+                    </div>
+
+                <div class="total highlight-money">
+                    <label>
+                        <strong><i class="bi bi-lightning-charge-fill"></i> Tổng số tiền điện trong tháng (VNĐ)</strong>
+                        <input id="totalMoney" type="number" min="0" value="0" />
+                    </label>
+                    <small class="money-note"><i class="bi bi-exclamation-triangle-fill"></i> Nhập chính xác để chia đúng!</small>
+                </div>
+
+
+                <div class="actions">
+                    <button id="applyNames" class="btn">
+                        <i class="bi bi-save-fill"></i> Lưu tên (Menu)
+                    </button>
+                
+                    <button id="calc" class="btn primary">
+                        <i class="bi bi-calculator-fill"></i> Tính tiền (TinhTien)
+                    </button>
+
+                
+                    <button id="resetBtn" class="btn small">
+                        <i class="bi bi-arrow-repeat"></i> Reset
+                    </button>
+                </div>
+
+                </form>
+            </div>
+
+            <div class="right-panel">
+                <div class="card result-card">
+                    <h2>Kết quả</h2>
+                    <div id="resultArea" class="result-area">
+                        <p class="hint">Chưa có kết quả. Nhập dữ liệu rồi bấm <strong>Tính tiền</strong>.</p>
+                    </div>
+                    <div class="summary">
+                        <p><strong>Tổng ngày:</strong> <span id="totalDays">0</span></p>
+                        <p><strong>Tiền / ngày:</strong> <span id="perDay">0</span> đ</p>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3>Một số lưu ý</h3>
+                    <ul>
+                        <li>ở máy tính chỉ cần ấn tab/ click qua ô input tên khác thì tên người ở được tự cập nhật</li>
+                        <li>Nếu tổng ngày = 0 thì sẽ báo lỗi (để tránh chia cho 0).</li>
+                        <li>khi ấn nút lưu tên sẽ được lưu lần tới chỉ cần truy cập lại trang không cần điền lại tên</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <small>Made with ♥ — DVT </small>
+        </footer>
+    </div>
+    <style>
+    :root{
+  --bg1:#0f172a;
+  --bg2:#0b1220;
+  --accent1:#7c3aed;
+  --accent2:#06b6d4;
+  --glass: rgba(255,255,255,0.06);
+  --card: rgba(255,255,255,0.04);
+  --muted: rgba(255,255,255,0.6);
+  --radius: 16px;
+  --fw-regular: 400;
+  --fw-bold: 700;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.12), transparent),
+              linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:#e6eef8;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:28px;
+}
+
+.bg{
+  max-width:1200px;
+  margin:0 auto;
+}
+
+/* HERO LAYOUT */
+.hero{
+  display:flex;
+  gap:28px;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+
+/* left */
+.left-panel{
+  flex:1 1 520px;
+  min-width:280px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border-radius:var(--radius);
+  padding:28px;
+  box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+  backdrop-filter: blur(6px);
+  border:1px solid rgba(255,255,255,0.03);
+  transform: translateY(0px);
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+  100%{transform:translateY(0)}
+}
+
+.logo{
+  font-size:22px;
+  margin:0 0 6px 0;
+  letter-spacing:0.4px;
+}
+
+.subtitle{
+  color:var(--muted);
+  margin-top:0;
+  margin-bottom:18px;
+}
+
+/* form */
+form label{display:block; font-size:13px; margin-bottom:10px; color:#dbeafe}
+form input{
+  width:100%;
+  padding:10px 12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.06);
+  background:transparent;
+  color:inherit;
+  outline:none;
+  box-shadow: inset 0 -6px 20px rgba(255,255,255,0.01);
+  font-size:14px;
+}
+
+/* groups */
+.names, .days{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px}
+.total{margin-bottom:14px}
+.actions{display:flex; gap:10px; flex-wrap:wrap}
+
+/* buttons */
+.btn{
+  padding:10px 14px;
+  border-radius:10px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  font-weight:600;
+  transition: all .2s ease;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.btn:hover{transform:translateY(-3px)}
+.btn.primary{
+  background: linear-gradient(90deg,var(--accent1),var(--accent2));
+  color:white;
+  box-shadow: 0 8px 30px rgba(6,11,34,0.6), 0 2px 8px rgba(0,0,0,0.25);
+  border:none;
+}
+.btn.ghost{
+  background:transparent;
+  border:1px dashed rgba(255,255,255,0.06);
+  color:var(--muted);
+}
+.btn.small{padding:8px 10px; font-size:13px}
+
+/* right panel */
+.right-panel{
+  width:420px;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  align-items:stretch;
+}
+
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:18px;
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 8px 30px rgba(2,6,23,0.5);
+}
+
+/* result */
+.result-card h2{margin:0 0 8px 0}
+.result-area{min-height:120px; display:flex; flex-direction:column; gap:10px; justify-content:center}
+.result-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);
+  border-radius:10px;
+  font-weight:600;
+}
+.result-row small{color:var(--muted); font-weight:500}
+
+/* summary */
+.summary{margin-top:12px; color:var(--muted)}
+
+/* info list */
+.info-card ul{margin:8px 0 0 18px; color:var(--muted)}
+
+/* footer */
+.footer{margin-top:18px; text-align:center; color:rgba(255,255,255,0.44); font-size:13px}
+
+/* responsiveness */
+@media (max-width:980px){
+  .hero{padding-bottom:12px}
+  .right-panel{width:100%}
+  .names, .days{grid-template-columns:repeat(1,1fr)}
+}/* Highlight tiền điện */
+.highlight-money {
+  background: rgba(255, 199, 0, 0.12);
+  border: 1px solid rgba(255, 193, 7, 0.45);
+  padding: 12px;
+  border-radius: var(--radius);
+  animation: glow 2s infinite ease-in-out;
+}
+
+.highlight-money strong i {
+  color: #ffc107;
+  margin-right: 6px;
+}
+
+.money-note {
+  color: #ffe082;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+  opacity: 0.9;
+}
+
+.money-note i {
+  color: #ffca28;
+  margin-right: 3px;
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 6px rgba(255,193,7,0.3); }
+  50% { box-shadow: 0 0 16px rgba(255,193,7,0.6); }
+  100% { box-shadow: 0 0 6px rgba(255,193,7,0.3); }
+}
+
+
+    </style>
+    <Script>
+    /* ======================= LƯU TRỮ ======================= */
+
+    // Hàm load tên từ localStorage khi mở trang
+    function loadNamesFromStorage() {
+        const stored = JSON.parse(localStorage.getItem("savedNames"));
+        if (!stored) return;
+        name1.value = stored.Ten1;
+        name2.value = stored.Ten2;
+        name3.value = stored.Ten3;
+        name4.value = stored.Ten4;
+        Menu(ten); // cập nhật label
+    }
+
+    // Hàm lưu tên vào localStorage
+    function saveNamesToStorage(refTen) {
+        localStorage.setItem("savedNames", JSON.stringify(refTen));
+    }
+
+    /* ======================= STRUCT GIỐNG C# ======================= */
+    function HoTen() {
+        this.Ten1 = "";
+        this.Ten2 = "";
+        this.Ten3 = "";
+        this.Ten4 = "";
+    }
+
+    function TienDien() {
+        this.TienDienTong = 0;
+        this.DienMotNgay = 0;
+        this.NgayNguoi1 = 0;
+        this.NgayNguoi2 = 0;
+        this.NgayNguoi3 = 0;
+        this.NgayNguoi4 = 0;
+        this.GiaTien1 = 0;
+        this.GiaTien2 = 0;
+        this.GiaTien3 = 0;
+        this.GiaTien4 = 0;
+    }
+
+    const ten = new HoTen();
+    const tien = new TienDien();
+
+    /* ======================= DOM ======================= */
+    const name1 = document.getElementById("name1");
+    const name2 = document.getElementById("name2");
+    const name3 = document.getElementById("name3");
+    const name4 = document.getElementById("name4");
+
+    const days1 = document.getElementById("days1");
+    const days2 = document.getElementById("days2");
+    const days3 = document.getElementById("days3");
+    const days4 = document.getElementById("days4");
+
+    const totalMoney = document.getElementById("totalMoney");
+
+    const applyNamesBtn = document.getElementById("applyNames");
+    const calcBtn = document.getElementById("calc");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const labelName1 = document.getElementById("labelName1");
+    const labelName2 = document.getElementById("labelName2");
+    const labelName3 = document.getElementById("labelName3");
+    const labelName4 = document.getElementById("labelName4");
+
+    const resultArea = document.getElementById("resultArea");
+    const totalDaysEl = document.getElementById("totalDays");
+    const perDayEl = document.getElementById("perDay");
+
+    /* ======================= LOGIC GIỐNG C# ======================= */
+    function Menu(refTen) {
+        refTen.Ten1 = name1.value.trim() || "Người 1";
+        refTen.Ten2 = name2.value.trim() || "Người 2";
+        refTen.Ten3 = name3.value.trim() || "Người 3";
+        refTen.Ten4 = name4.value.trim() || "Người 4";
+
+        labelName1.textContent = refTen.Ten1;
+        labelName2.textContent = refTen.Ten2;
+        labelName3.textContent = refTen.Ten3;
+        labelName4.textContent = refTen.Ten4;
+
+        saveNamesToStorage(refTen);
+
+        applyNamesBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Đã lưu!';
+        setTimeout(() => applyNamesBtn.innerHTML = '<i class="bi bi-save-fill"></i> Lưu tên (Menu)', 1600);
+    }
+
+    function TinhTien(refTien, refTen) {
+        refTien.NgayNguoi1 = parseInt(days1.value) || 0;
+        refTien.NgayNguoi2 = parseInt(days2.value) || 0;
+        refTien.NgayNguoi3 = parseInt(days3.value) || 0;
+        refTien.NgayNguoi4 = parseInt(days4.value) || 0;
+
+        const tongNgay = refTien.NgayNguoi1 + refTien.NgayNguoi2 + refTien.NgayNguoi3 + refTien.NgayNguoi4;
+
+        refTien.TienDienTong = parseInt(totalMoney.value) || 0;
+
+        if (tongNgay === 0) {
+            alert("Tổng số ngày = 0 — không thể chia cho 0.");
+            return { ok: false };
+        }
+
+        refTien.DienMotNgay = Math.floor(refTien.TienDienTong / tongNgay);
+
+        refTien.GiaTien1 = refTien.DienMotNgay * refTien.NgayNguoi1;
+        refTien.GiaTien2 = refTien.DienMotNgay * refTien.NgayNguoi2;
+        refTien.GiaTien3 = refTien.DienMotNgay * refTien.NgayNguoi3;
+        refTien.GiaTien4 = refTien.DienMotNgay * refTien.NgayNguoi4;
+
+        totalDaysEl.textContent = tongNgay;
+        perDayEl.textContent = refTien.DienMotNgay.toLocaleString();
+
+        return { ok: true };
+    }
+
+    function TienDienSauKhiTinh(refTien, refTen) {
+        resultArea.innerHTML = "";
+        const rows = [
+            { name: refTen.Ten1, value: refTien.GiaTien1 },
+            { name: refTen.Ten2, value: refTien.GiaTien2 },
+            { name: refTen.Ten3, value: refTien.GiaTien3 },
+            { name: refTen.Ten4, value: refTien.GiaTien4 }
+        ];
+
+        rows.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "result-row";
+            div.innerHTML = `<span>${r.name}</span><small>${r.value.toLocaleString()} đ</small>`;
+            resultArea.appendChild(div);
+        });
+    }
+
+    /* ======================= EVENT ======================= */
+    // Tự update label khi rời input tên
+    [name1, name2, name3, name4].forEach((ipt, i) => {
+        ipt.addEventListener("blur", () => Menu(ten));
+    });
+
+    // Lưu tên (Menu)
+    applyNamesBtn.addEventListener("click", () => Menu(ten));
+
+    // Tính tiền + tự hiển thị kết quả
+    calcBtn.addEventListener("click", () => {
+        Menu(ten);
+        const res = TinhTien(tien, ten);
+        if (res.ok) {
+            TienDienSauKhiTinh(tien, ten);
+            calcBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Đã tính ✓';
+            setTimeout(() => calcBtn.innerHTML = '<i class="bi bi-calculator-fill"></i> Tính tiền (TinhTien)', 1200);
+        }
+    });
+
+    // Reset tất cả
+    resetBtn.addEventListener("click", () => {
+        localStorage.removeItem("savedNames");
+        location.reload();
+    });
+
+    // Load tên đã lưu khi mở trang
+    loadNamesFromStorage();
+</script>
+
+
+</body>
+
+</html>
